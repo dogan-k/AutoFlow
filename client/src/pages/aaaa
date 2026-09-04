@@ -1,0 +1,257 @@
+import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { supabase } from "../services/supabase";
+
+import CompanyForm from "../components/Company/CompanyForm";
+import CompanySearch from "../components/Company/CompanySearch";
+import CompanyTable from "../components/Company/CompanyTable";
+
+import "../styles/Companies.css";
+
+function Companies() {
+  const [companies, setCompanies] = useState([]);
+    const [search, setSearch] = useState("");
+    const [editing, setEditing] = useState(false);
+    const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
+    const [selectedId, setSelectedId] = useState(null);
+    const [selectedCompany, setSelectedCompany] = useState(null);
+
+      // Form State
+        const [companyName, setCompanyName] = useState("");
+          const [phone, setPhone] = useState("");
+            const [address, setAddress] = useState("");
+              const [email, setEmail] = useState("");
+                const [city, setCity] = useState("");
+                  const [taxNumber, setTaxNumber] = useState("");
+                    const [authorizedPerson, setAuthorizedPerson] = useState("");
+
+                      useEffect(() => {
+                          getCompanies();
+                            }, []);
+
+                              async function getCompanies() {
+                                  const { data, error } = await supabase
+                                        .from("companies")
+                                              .select("*")
+                                                    .order("id", { ascending: false });
+
+                                                        if (error) {
+                                                              alert(error.message);
+                                                                    return;
+                                                                        }
+
+                                                                            setCompanies(data);
+                                                                              }
+
+                                                                                async function saveCompany(e) {
+                                                                                    if (e?.preventDefault) e.preventDefault();
+
+                                                                                        if (companyName.trim() === "") {
+                                                                                              alert("Firma adı boş bırakılamaz.");
+                                                                                                    return;
+                                                                                                        }
+
+                                                                                                            const { error } = await supabase.from("companies").insert([
+                                                                                                                  {
+                                                                                                                          company_name: companyName,
+                                                                                                                                  phone: phone,
+                                                                                                                                          address: address,
+                                                                                                                                                  email: email,
+                                                                                                                                                          city: city,
+                                                                                                                                                                  tax_number: taxNumber,
+                                                                                                                                                                          authorized_person: authorizedPerson,
+                                                                                                                                                                                },
+                                                                                                                                                                                    ]);
+
+                                                                                                                                                                                        if (error) {
+                                                                                                                                                                                              alert(error.message);
+                                                                                                                                                                                                    return;
+                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                            // Reset Form Fields
+                                                                                                                                                                                                                setCompanyName("");
+                                                                                                                                                                                                                    setPhone("");
+                                                                                                                                                                                                                        setAddress("");
+                                                                                                                                                                                                                            setEmail("");
+                                                                                                                                                                                                                                setCity("");
+                                                                                                                                                                                                                                    setTaxNumber("");
+                                                                                                                                                                                                                                        setAuthorizedPerson("");
+
+                                                                                                                                                                                                                                            getCompanies();
+                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                              async function updateCompany() {
+
+                                                                                                                                                                                                                                                  if (companyName.trim() === "") {
+                                                                                                                                                                                                                                                      alert("Firma adı boş bırakılamaz.");
+                                                                                                                                                                                                                                                          return;
+                                                                                                                                                                                                                                                            }
+
+                                                                                                                                                                                                                                                              const { error } = await supabase
+                                                                                                                                                                                                                                                                  .from("companies")
+                                                                                                                                                                                                                                                                      .update({
+                                                                                                                                                                                                                                                                            company_name: companyName,
+                                                                                                                                                                                                                                                                                  phone: phone,
+                                                                                                                                                                                                                                                                                        address: address,
+                                                                                                                                                                                                                                                                                              email: email,
+                                                                                                                                                                                                                                                                                                    city: city,
+                                                                                                                                                                                                                                                                                                          tax_number: taxNumber,
+                                                                                                                                                                                                                                                                                                                authorized_person: authorizedPerson
+                                                                                                                                                                                                                                                                                                                    })
+                                                                                                                                                                                                                                                                                                                        .eq("id", selectedId);
+
+                                                                                                                                                                                                                                                                                                                          if (error) {
+                                                                                                                                                                                                                                                                                                                              alert(error.message);
+                                                                                                                                                                                                                                                                                                                                  return;
+                                                                                                                                                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                                                                                                                                                      setEditing(false);
+                                                                                                                                                                                                                                                                                                                                        setSelectedId(null);
+                                                                                                                                                                                                                                                                                                                                        setIsCompanyModalOpen(false);
+
+                                                                                                                                                                                                                                                                                                                                          setCompanyName("");
+                                                                                                                                                                                                                                                                                                                                            setPhone("");
+                                                                                                                                                                                                                                                                                                                                              setAddress("");
+                                                                                                                                                                                                                                                                                                                                                setEmail("");
+                                                                                                                                                                                                                                                                                                                                                  setCity("");
+                                                                                                                                                                                                                                                                                                                                                    setTaxNumber("");
+                                                                                                                                                                                                                                                                                                                                                      setAuthorizedPerson("");
+
+                                                                                                                                                                                                                                                                                                                                                        getCompanies();
+
+                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                              function editCompany(company) {
+
+                                                                                                                                                                                                                                                  setEditing(true);
+
+                                                                                                                                                                                                                                                    setSelectedId(company.id);
+
+                                                                                                                                                                                                                                                      setCompanyName(company.company_name || "");
+                                                                                                                                                                                                                                                        setPhone(company.phone || "");
+                                                                                                                                                                                                                                                          setAddress(company.address || "");
+                                                                                                                                                                                                                                                            setEmail(company.email || "");
+                                                                                                                                                                                                                                                              setCity(company.city || "");
+                                                                                                                                                                                                                                                                setTaxNumber(company.tax_number || "");
+                                                                                                                                                                                                                                                                  setAuthorizedPerson(company.authorized_person || "");
+
+                                                                                                                                                                                                                                                                  
+                                                                                                                                                                                                                                             setIsCompanyModalOpen(true);
+                                                                                                                                                                                                                                             }
+
+                                                                                                                                                                                                                                                async function deleteCompany(id) {
+                                                                                                                                                                                                                                                    if (!window.confirm("Bu firmayı silmek istiyor musunuz?")) {
+                                                                                                                                                                                                                                                          return;
+                                                                                                                                                                                                                                                              }
+
+                                                                                                                                                                                                                                                                  const { error } = await supabase
+                                                                                                                                                                                                                                                                        .from("companies")
+                                                                                                                                                                                                                                                                              .delete()
+                                                                                                                                                                                                                                                                                    .eq("id", id);
+
+                                                                                                                                                                                                                                                                                        if (error) {
+                                                                                                                                                                                                                                                                                              alert(error.message);
+                                                                                                                                                                                                                                                                                                    return;
+                                                                                                                                                                                                                                                                                                        }
+
+                                                                                                                                                                                                                                                                                                            getCompanies();
+                                                                                                                                                                                                                                                                                                              }
+
+                                                                                                                                                                                                                                                                                                                const filteredCompanies = companies.filter((company) => {
+                                                                                                                                                                                                                                                                                                                    const text = search.toLowerCase();
+
+                                                                                                                                                                                                                                                                                                                        return (
+                                                                                                                                                                                                                                                                                                                              company.company_name?.toLowerCase().includes(text) ||
+                                                                                                                                                                                                                                                                                                                                    company.phone?.toLowerCase().includes(text) ||
+                                                                                                                                                                                                                                                                                                                                          company.city?.toLowerCase().includes(text) ||
+                                                                                                                                                                                                                                                                                                                                                company.authorized_person?.toLowerCase().includes(text)
+                                                                                                                                                                                                                                                                                                                                                    );
+                                                                                                                                                                                                                                                                                                                                                      });
+
+                                                                                                                                                                                                                                                                                                                                                        {isCompanyModalOpen &&
+  createPortal(
+    <div className="company-modal-overlay">
+      <div
+        className="company-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="company-modal-header">
+          <h2>
+            {editing ? "✏ Firma Düzenle" : "＋ Yeni Firma"}
+          </h2>
+
+          <button
+            type="button"
+            className="company-modal-close"
+            onClick={() => {
+              setIsCompanyModalOpen(false);
+              setEditing(false);
+              setSelectedId(null);
+            }}
+          >
+            ✕
+          </button>
+        </div>
+
+        <CompanyForm
+          companyName={companyName}
+          setCompanyName={setCompanyName}
+          phone={phone}
+          setPhone={setPhone}
+          address={address}
+          setAddress={setAddress}
+          email={email}
+          setEmail={setEmail}
+          city={city}
+          setCity={setCity}
+          taxNumber={taxNumber}
+          setTaxNumber={setTaxNumber}
+          authorizedPerson={authorizedPerson}
+          setAuthorizedPerson={setAuthorizedPerson}
+          saveCompany={saveCompany}
+          updateCompany={updateCompany}
+          editing={editing}
+        />
+      </div>
+    </div>,
+    document.body
+  )}
+                            return (
+                                                                                                                                                                                                                                                                                                                                                            <div className="content">
+                                                                                                                                                                                                                                                                                                                                                                  <h1 className="page-title">Firmalar</h1>
+
+                                                                                                                                                                                                                                                                                                                                                                        <CompanySearch search={search} setSearch={setSearch} />
+
+                                                                                                                                                                                                                                                                                                                                                                              <CompanyForm
+                                                                                                                                                                                                                                                                                                                                                                                      companyName={companyName}
+                                                                                                                                                                                                                                                                                                                                                                                              setCompanyName={setCompanyName}
+                                                                                                                                                                                                                                                                                                                                                                                                      phone={phone}
+                                                                                                                                                                                                                                                                                                                                                                                                              setPhone={setPhone}
+                                                                                                                                                                                                                                                                                                                                                                                                                      address={address}
+                                                                                                                                                                                                                                                                                                                                                                                                                              setAddress={setAddress}
+                                                                                                                                                                                                                                                                                                                                                                                                                                      email={email}
+                                                                                                                                                                                                                                                                                                                                                                                                                                              setEmail={setEmail}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      city={city}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              setCity={setCity}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                      taxNumber={taxNumber}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                              setTaxNumber={setTaxNumber}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      authorizedPerson={authorizedPerson}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              setAuthorizedPerson={setAuthorizedPerson}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      saveCompany={saveCompany}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        updateCompany={updateCompany}
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          editing={editing}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          />
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+                                                                                                                                                                                                                                                                                                                                                                      
+                                                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  <CompanyTable
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          companies={filteredCompanies}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  deleteCompany={deleteCompany}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    editCompany={editCompany}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    />
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              );
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              export default Companies;

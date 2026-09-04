@@ -1,0 +1,91 @@
+import { NavLink } from "react-router-dom";
+import "../styles/Sidebar.css";
+
+function Sidebar() {
+
+  const menuItems = [
+      {
+            name: "Gösterge Paneli",
+                  icon: "🏠",
+                        path: "/"
+                            },
+                                {
+                                      name: "Firmalar",
+                                            icon: "🏢",
+                                                  path: "/companies"
+                                                      },
+                                                          {
+                                                                name: "Personeller",
+                                                                      icon: "👥",
+                                                                            path: "/personnel"
+                                                                                },
+                                                                                    {
+                                                                                          name: "Operasyonlar",
+                                                                                                icon: "📋",
+                                                                                                      path: "/operations"
+                                                                                                          },
+                                                                                                              {
+                                                                                                                    name: "Evraklar",
+                                                                                                                          icon: "📂",
+                                                                                                                                path: "/documents"
+                                                                                                                                    },
+                                                                                                                                        {
+                                                                                                                                              name: "Takvim",
+                                                                                                                                                    icon: "📅",
+                                                                                                                                                          path: "/calendar"
+                                                                                                                                                              },
+                                                                                                                                                                  {
+                                                                                                                                                                        name: "Raporlar",
+                                                                                                                                                                              icon: "📊",
+                                                                                                                                                                                    path: "/reports"
+                                                                                                                                                                                        },
+                                                                                                                                                                                            {
+                                                                                                                                                                                                  name: "Ayarlar",
+                                                                                                                                                                                                        icon: "⚙️",
+                                                                                                                                                                                                              path: "/settings"
+                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                    ];
+
+
+                                                                                                                                                                                                                      return (
+
+                                                                                                                                                                                                                          <aside className="sidebar">
+
+                                                                                                                                                                                                                                <div className="sidebar-logo">
+                                                                                                                                                                                                                                        DUFFY ERP
+                                                                                                                                                                                                                                              </div>
+
+
+                                                                                                                                                                                                                                                    <nav>
+
+                                                                                                                                                                                                                                                            {
+                                                                                                                                                                                                                                                                      menuItems.map((item) => (
+
+                                                                                                                                                                                                                                                                                  <NavLink
+                                                                                                                                                                                                                                                                                                key={item.path}
+                                                                                                                                                                                                                                                                                                              to={item.path}
+                                                                                                                                                                                                                                                                                                                            className="menu-item"
+                                                                                                                                                                                                                                                                                                                                        >
+
+                                                                                                                                                                                                                                                                                                                                                      <span className="menu-icon">
+                                                                                                                                                                                                                                                                                                                                                                      {item.icon}
+                                                                                                                                                                                                                                                                                                                                                                                    </span>
+
+                                                                                                                                                                                                                                                                                                                                                                                                  <span>
+                                                                                                                                                                                                                                                                                                                                                                                                                  {item.name}
+                                                                                                                                                                                                                                                                                                                                                                                                                                </span>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                            </NavLink>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                      ))
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </nav>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </aside>
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                          );
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                          }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                          export default Sidebar;
