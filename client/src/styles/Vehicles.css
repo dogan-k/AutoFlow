@@ -1,0 +1,203 @@
+
+.vehicles-page {
+  width: 100%;
+    color: #1f2937;
+    }
+
+    .vehicles-header,
+    .vehicle-list-header {
+      display: flex;
+        justify-content: space-between;
+          align-items: center;
+            gap: 16px;
+              flex-wrap: wrap;
+                margin-bottom: 24px;
+                }
+
+                .vehicles-header h1 {
+                  font-size: 28px;
+                    margin-bottom: 8px;
+                    }
+
+                    .vehicles-header p {
+                      color: #6b7280;
+                      }
+
+                      .vehicles-total {
+                        background: #e0ecff;
+                          color: #1d4ed8;
+                            padding: 12px 18px;
+                              border-radius: 10px;
+                              }
+
+                              .vehicle-form {
+                                background: white;
+                                  padding: 24px;
+                                    border-radius: 12px;
+                                      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+                                        margin-bottom: 28px;
+                                        }
+
+                                        .vehicle-form h2,
+                                        .vehicle-list-header h2 {
+                                          font-size: 20px;
+                                            margin-bottom: 20px;
+                                            }
+
+                                            .vehicle-form-grid {
+                                              display: grid;
+                                                grid-template-columns: repeat(2, minmax(0, 1fr));
+                                                  gap: 18px;
+                                                  }
+
+                                                  .vehicle-form-grid label {
+                                                    display: flex;
+                                                      flex-direction: column;
+                                                        gap: 8px;
+                                                          font-weight: 600;
+                                                            font-size: 14px;
+                                                            }
+
+                                                            .vehicle-form-grid input,
+                                                            .vehicle-form-grid select,
+                                                            .vehicle-search {
+                                                              width: 100%;
+                                                                min-height: 42px;
+                                                                  border: 1px solid #d1d5db;
+                                                                    border-radius: 8px;
+                                                                      padding: 10px 12px;
+                                                                        font-size: 14px;
+                                                                          background: white;
+                                                                          }
+
+                                                                          .vehicle-form-grid input:focus,
+                                                                          .vehicle-form-grid select:focus,
+                                                                          .vehicle-search:focus {
+                                                                            outline: 2px solid #93c5fd;
+                                                                              border-color: #2563eb;
+                                                                              }
+
+                                                                              .vehicle-form-actions {
+                                                                                display: flex;
+                                                                                  gap: 10px;
+                                                                                    margin-top: 22px;
+                                                                                    }
+
+                                                                                    .vehicle-form-actions button,
+                                                                                    .vehicle-actions button {
+                                                                                      border: none;
+                                                                                        border-radius: 7px;
+                                                                                          padding: 10px 16px;
+                                                                                            background: #2563eb;
+                                                                                              color: white;
+                                                                                                cursor: pointer;
+                                                                                                }
+
+                                                                                                .vehicle-form-actions button:disabled {
+                                                                                                  opacity: 0.6;
+                                                                                                    cursor: not-allowed;
+                                                                                                    }
+
+                                                                                                    .vehicle-form-actions .vehicle-cancel {
+                                                                                                      background: #6b7280;
+                                                                                                      }
+
+                                                                                                      .vehicle-error {
+                                                                                                        background: #fee2e2;
+                                                                                                          color: #991b1b;
+                                                                                                            padding: 13px;
+                                                                                                              border-radius: 8px;
+                                                                                                                margin-bottom: 20px;
+                                                                                                                  overflow-wrap: anywhere;
+                                                                                                                  }
+
+                                                                                                                  .vehicle-search {
+                                                                                                                    max-width: 360px;
+                                                                                                                    }
+
+                                                                                                                    .vehicle-table-wrapper {
+                                                                                                                      width: 100%;
+                                                                                                                        overflow-x: auto;
+                                                                                                                          background: white;
+                                                                                                                            border-radius: 10px;
+                                                                                                                              box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+                                                                                                                              }
+
+                                                                                                                              .vehicle-table {
+                                                                                                                                width: 100%;
+                                                                                                                                  min-width: 720px;
+                                                                                                                                    border-collapse: collapse;
+                                                                                                                                    }
+
+                                                                                                                                    .vehicle-table th,
+                                                                                                                                    .vehicle-table td {
+                                                                                                                                      padding: 14px;
+                                                                                                                                        text-align: left;
+                                                                                                                                          border-bottom: 1px solid #e5e7eb;
+                                                                                                                                          }
+
+                                                                                                                                          .vehicle-table th {
+                                                                                                                                            background: #f3f4f6;
+                                                                                                                                              font-size: 14px;
+                                                                                                                                              }
+
+                                                                                                                                              .vehicle-status {
+                                                                                                                                                display: inline-block;
+                                                                                                                                                  padding: 5px 10px;
+                                                                                                                                                    border-radius: 20px;
+                                                                                                                                                      font-size: 12px;
+                                                                                                                                                        font-weight: 700;
+                                                                                                                                                        }
+
+                                                                                                                                                        .vehicle-status-aktif {
+                                                                                                                                                          background: #dcfce7;
+                                                                                                                                                            color: #166534;
+                                                                                                                                                            }
+
+                                                                                                                                                            .vehicle-status-pasif {
+                                                                                                                                                              background: #fee2e2;
+                                                                                                                                                                color: #991b1b;
+                                                                                                                                                                }
+
+                                                                                                                                                                .vehicle-status-bakimda {
+                                                                                                                                                                  background: #fef3c7;
+                                                                                                                                                                    color: #92400e;
+                                                                                                                                                                    }
+
+                                                                                                                                                                    .vehicle-actions {
+                                                                                                                                                                      white-space: nowrap;
+                                                                                                                                                                      }
+
+                                                                                                                                                                      .vehicle-actions button {
+                                                                                                                                                                        margin-right: 6px;
+                                                                                                                                                                        }
+
+                                                                                                                                                                        .vehicle-actions .vehicle-delete {
+                                                                                                                                                                          background: #dc2626;
+                                                                                                                                                                          }
+
+                                                                                                                                                                          .vehicle-message {
+                                                                                                                                                                            background: white;
+                                                                                                                                                                              padding: 24px;
+                                                                                                                                                                                border-radius: 10px;
+                                                                                                                                                                                  color: #6b7280;
+                                                                                                                                                                                  }
+
+                                                                                                                                                                                  @media (max-width: 700px) {
+                                                                                                                                                                                    .vehicle-form {
+                                                                                                                                                                                        padding: 16px;
+                                                                                                                                                                                          }
+
+                                                                                                                                                                                            .vehicle-form-grid {
+                                                                                                                                                                                                grid-template-columns: 1fr;
+                                                                                                                                                                                                  }
+
+                                                                                                                                                                                                    .vehicles-header h1 {
+                                                                                                                                                                                                        font-size: 23px;
+                                                                                                                                                                                                          }
+
+                                                                                                                                                                                                            .vehicle-search {
+                                                                                                                                                                                                                max-width: 100%;
+                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                  

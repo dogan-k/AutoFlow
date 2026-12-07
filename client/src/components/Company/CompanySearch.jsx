@@ -1,16 +1,15 @@
-function CompanySearch({ search, setSearch }) {
-      return (
-          <div className="company-search">
+function CompanySearch({ searchTerm, setSearchTerm }) {
+    return (
+        <div className="company-search">
+            <input
+                type="text"
+                placeholder="🔍 Firma Ara..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+            />
+        </div>
+    );
+}
 
-                <input
-                        type="text"
-                                placeholder="🔍 Firma Ara..."
-                                        value={search}
-                                                onChange={(e) => setSearch(e.target.value)}
-                                                      />
 
-                                                          </div>
-                                                            );
-                                                            }
-
-                                                            export default CompanySearch;
+export default CompanySearch;

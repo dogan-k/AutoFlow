@@ -24,6 +24,12 @@ function Sidebar() {
                                                                                                 icon: "📋",
                                                                                                       path: "/operations"
                                                                                                           },
+                                                                                                          {
+                                                                                                              name: "Araçlar",
+                                                                                                                icon: "🚚",
+                                                                                                                  path: "/vehicles"
+                                                                                                                  },
+                                                                                                          
                                                                                                               {
                                                                                                                     name: "Evraklar",
                                                                                                                           icon: "📂",

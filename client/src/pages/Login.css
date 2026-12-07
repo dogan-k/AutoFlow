@@ -1,0 +1,173 @@
+
+.login-page {
+  min-height: 100vh;
+    display: flex;
+      align-items: center;
+        justify-content: center;
+          padding: 24px;
+            background: linear-gradient(135deg, #101827, #1e293b, #26364d);
+              box-sizing: border-box;
+              }
+
+              .login-card {
+                width: 100%;
+                  max-width: 430px;
+                    padding: 40px;
+                      background: #ffffff;
+                        border-radius: 18px;
+                          box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+                            box-sizing: border-box;
+                            }
+
+                            .login-logo {
+                              text-align: center;
+                                margin-bottom: 35px;
+                                }
+
+                                .login-logo-icon {
+                                  width: 62px;
+                                    height: 62px;
+                                      margin: 0 auto 12px;
+                                        display: flex;
+                                          align-items: center;
+                                            justify-content: center;
+                                              border-radius: 16px;
+                                                background: #2563eb;
+                                                  color: #ffffff;
+                                                    font-size: 30px;
+                                                      font-weight: 800;
+                                                      }
+
+                                                      .login-logo h1 {
+                                                        margin: 0;
+                                                          color: #172033;
+                                                            font-size: 28px;
+                                                              font-weight: 800;
+                                                              }
+
+                                                              .login-logo p {
+                                                                margin: 6px 0 0;
+                                                                  color: #64748b;
+                                                                    font-size: 13px;
+                                                                    }
+
+                                                                    .login-heading {
+                                                                      margin-bottom: 24px;
+                                                                      }
+
+                                                                      .login-heading h2 {
+                                                                        margin: 0 0 8px;
+                                                                          font-size: 23px;
+                                                                            color: #172033;
+                                                                            }
+
+                                                                            .login-heading p {
+                                                                              margin: 0;
+                                                                                color: #64748b;
+                                                                                  font-size: 14px;
+                                                                                    line-height: 1.6;
+                                                                                    }
+
+                                                                                    .login-field {
+                                                                                      margin-bottom: 20px;
+                                                                                      }
+
+                                                                                      .login-field label {
+                                                                                        display: block;
+                                                                                          margin-bottom: 8px;
+                                                                                            color: #334155;
+                                                                                              font-size: 14px;
+                                                                                                font-weight: 600;
+                                                                                                }
+
+                                                                                                .login-field input {
+                                                                                                  width: 100%;
+                                                                                                    padding: 13px 14px;
+                                                                                                      border: 1px solid #dbe2ea;
+                                                                                                        border-radius: 9px;
+                                                                                                          box-sizing: border-box;
+                                                                                                            font-size: 15px;
+                                                                                                              outline: none;
+                                                                                                                transition: 0.2s;
+                                                                                                                }
+
+                                                                                                                .login-field input:focus {
+                                                                                                                  border-color: #2563eb;
+                                                                                                                    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+                                                                                                                    }
+
+                                                                                                                    .login-button {
+                                                                                                                      width: 100%;
+                                                                                                                        padding: 14px;
+                                                                                                                          margin-top: 5px;
+                                                                                                                            border: none;
+                                                                                                                              border-radius: 9px;
+                                                                                                                                background: #2563eb;
+                                                                                                                                  color: white;
+                                                                                                                                    font-size: 15px;
+                                                                                                                                      font-weight: 700;
+                                                                                                                                        cursor: pointer;
+                                                                                                                                          transition: 0.2s;
+                                                                                                                                          }
+
+                                                                                                                                          .login-button:hover {
+                                                                                                                                            background: #1d4ed8;
+                                                                                                                                            }
+
+                                                                                                                                            .login-button:disabled {
+                                                                                                                                              opacity: 0.65;
+                                                                                                                                                cursor: not-allowed;
+                                                                                                                                                }
+
+                                                                                                                                                .login-error {
+                                                                                                                                                  padding: 12px;
+                                                                                                                                                    margin-bottom: 15px;
+                                                                                                                                                      border-radius: 8px;
+                                                                                                                                                        background: #fef2f2;
+                                                                                                                                                          color: #b91c1c;
+                                                                                                                                                            font-size: 14px;
+                                                                                                                                                            }
+
+                                                                                                                                                            .login-footer {
+                                                                                                                                                              display: flex;
+                                                                                                                                                                flex-direction: column;
+                                                                                                                                                                  gap: 6px;
+                                                                                                                                                                    margin-top: 30px;
+                                                                                                                                                                      padding-top: 20px;
+                                                                                                                                                                        border-top: 1px solid #e5e7eb;
+                                                                                                                                                                          text-align: center;
+                                                                                                                                                                            color: #94a3b8;
+                                                                                                                                                                              font-size: 12px;
+                                                                                                                                                                              }
+
+                                                                                                                                                                              @media (max-width: 480px) {
+                                                                                                                                                                                .login-page {
+                                                                                                                                                                                    padding: 16px;
+                                                                                                                                                                                      }
+
+                                                                                                                                                                                        .login-card {
+                                                                                                                                                                                            padding: 28px 22px;
+                                                                                                                                                                                              }
+                                                                                                                                                                                              
+                                                                                                                                                                                              .login-password-wrapper {
+                                                                                                                                                                                                  position: relative;
+                                                                                                                                                                                                  }
+
+                                                                                                                                                                                                  .login-password-wrapper input {
+                                                                                                                                                                                                    padding-right: 75px;
+                                                                                                                                                                                                    }
+
+                                                                                                                                                                                                    .login-password-toggle {
+                                                                                                                                                                                                      position: absolute;
+                                                                                                                                                                                                        right: 10px;
+                                                                                                                                                                                                          top: 50%;
+                                                                                                                                                                                                            transform: translateY(-50%);
+                                                                                                                                                                                                              border: none;
+                                                                                                                                                                                                                background: transparent;
+                                                                                                                                                                                                                  color: #2563eb;
+                                                                                                                                                                                                                    cursor: pointer;
+                                                                                                                                                                                                                      font-size: 13px;
+                                                                                                                                                                                                                        font-weight: 600;
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                      
+                                                                                                                                                                                              }

@@ -584,9 +584,10 @@ function Companies() {
 
         {/* =================================
             KAYITLI FİRMALAR
-            ================================= */
+            ================================= */}
 
-         } <div className="company-section-title">
+          
+         <div className="company-section-title">
           <div>
             <h2>Kayıtlı Firmalar</h2>
 
