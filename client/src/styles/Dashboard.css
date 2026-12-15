@@ -56,3 +56,31 @@
                                                                     color:#2563eb;
 
                                                                     }
+
+@media (max-width: 1050px) {
+  .dashboard {
+                                                                    padding: 24px;
+  }
+
+  .dashboard-grid {
+                                                                    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard {
+                                                                    padding: 18px 14px 24px;
+  }
+
+  .dashboard-grid {
+                                                                    grid-template-columns: 1fr;
+  }
+
+  .dashboard-card {
+                                                                    min-height: 120px;
+  }
+
+  .dashboard-card h2 {
+                                                                    font-size: 32px;
+  }
+}

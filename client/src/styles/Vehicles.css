@@ -199,5 +199,25 @@
                                                                                                                                                                                                             .vehicle-search {
                                                                                                                                                                                                                 max-width: 100%;
                                                                                                                                                                                                                   }
+
+                                                                                                                                                                                    .vehicles-header,
+                                                                                                                                                                                    .vehicle-list-header,
+                                                                                                                                                                                    .vehicle-form-actions {
+                                                                                                                                                                                      align-items: stretch;
+                                                                                                                                                                                    }
+
+                                                                                                                                                                                    .vehicles-header .vehicles-total,
+                                                                                                                                                                                    .vehicle-search,
+                                                                                                                                                                                    .vehicle-form-actions button {
+                                                                                                                                                                                      width: 100%;
+                                                                                                                                                                                    }
+
+                                                                                                                                                                                    .vehicle-form-actions {
+                                                                                                                                                                                      flex-direction: column;
+                                                                                                                                                                                    }
+
+                                                                                                                                                                                    .vehicle-table-wrapper {
+                                                                                                                                                                                      border-radius: 12px;
+                                                                                                                                                                                    }
                                                                                                                                                                                                                   }
                                                                                                                                                                                                                   
