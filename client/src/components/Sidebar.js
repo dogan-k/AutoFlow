@@ -20,6 +20,11 @@ function Sidebar() {
                                                                             path: "/personnel"
                                                                                 },
                                                                                     {
+                                                                                          name: "İK Yönetimi",
+                                                                                          icon: "🧑‍💼",
+                                                                                          path: "/hr"
+                                                                                    },
+                                                                                    {
                                                                                           name: "Operasyonlar",
                                                                                                 icon: "📋",
                                                                                                       path: "/operations"
