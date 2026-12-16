@@ -24,3 +24,19 @@
 .hr-form-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:12px}.hr-form-actions button{border:1px solid #d9e0ea;border-radius:8px;padding:10px 15px;background:#fff;cursor:pointer;font-weight:700}.hr-form-actions .hr-primary{border:0;background:#2457c5}
 @media(max-width:850px){.hr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-page{padding:22px}}
 @media(max-width:600px){.hr-page{padding:18px 12px}.hr-header{align-items:stretch;flex-direction:column}.hr-header h1{font-size:24px}.hr-primary{width:100%}.hr-toolbar{align-items:stretch;flex-direction:column}.hr-toolbar input{width:100%}.hr-tabs button{flex:1}.hr-panel{padding:12px}.hr-stat{padding:14px}.hr-stat strong{font-size:23px}.hr-modal{padding:18px 15px;border-radius:15px 15px 0 0;align-self:flex-end;max-height:92dvh}.hr-modal-backdrop{padding:0;align-items:flex-end}}
+
+
+.hr-org{display:grid;gap:16px}
+.hr-org-note{margin:0 0 4px;color:#667085;font-size:13px;line-height:1.5}
+.hr-org-department{border:1px solid #e8edf4;border-radius:12px;padding:16px;background:#fff;overflow:hidden}
+.hr-org-dept-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:13px;margin-bottom:13px;border-bottom:1px solid #edf0f4}
+.hr-org-dept-head span{font-size:11px;color:#667085;font-weight:700}
+.hr-org-dept-head h3{margin:4px 0 0;font-size:17px;color:#172b4d}
+.hr-org-manager{font-size:12px;color:#667085;text-align:right}
+.hr-org-manager strong{color:#344054}
+.hr-org-node{display:flex;align-items:flex-start;gap:9px;position:relative;margin-top:9px;flex-wrap:wrap}
+.hr-org-card{display:flex;flex-direction:column;gap:4px;min-width:180px;padding:11px 13px;border:1px solid #dce6f5;border-left:3px solid #2457c5;border-radius:9px;background:#f8faff}
+.hr-org-card strong{font-size:13px;color:#253858}
+.hr-org-card span,.hr-org-card small{font-size:11px;color:#667085}
+.hr-org-empty{margin:0;color:#98a2b3;font-size:13px}
+@media(max-width:600px){.hr-org-department{padding:12px}.hr-org-dept-head{align-items:flex-start;flex-direction:column}.hr-org-manager{text-align:left}.hr-org-node{margin-left:0!important}.hr-org-card{min-width:0;width:100%}}
