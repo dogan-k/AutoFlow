@@ -40,3 +40,16 @@
 .leave-form-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:12px}
 @media(max-width:850px){.leave-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.leave-page{padding:22px}}
 @media(max-width:600px){.leave-page{padding:18px 12px}.leave-header{align-items:stretch;flex-direction:column}.leave-header h1{font-size:24px}.leave-header-actions{flex-direction:column}.leave-header-actions button{width:100%}.leave-toolbar{flex-direction:column}.leave-toolbar select{width:100%}.leave-panel{padding:12px}.leave-stat{padding:14px}.leave-stat strong{font-size:23px}.leave-date-grid{grid-template-columns:1fr}.leave-modal{padding:18px 15px;border-radius:15px 15px 0 0;align-self:flex-end;max-height:92dvh}.leave-modal-backdrop{padding:0;align-items:flex-end}}
+
+
+/* Otomatik hesaplama, tatil takvimi ve işlem yapan bilgisi */
+.leave-holiday-list{display:flex;gap:8px;flex-wrap:wrap}
+.leave-holiday-list span{display:flex;align-items:center;gap:8px;background:#f4f6fa;border-radius:7px;padding:7px 10px;font-size:12px;color:#475467}
+.leave-holiday-list button{border:0;background:transparent;color:#c03939;font-weight:700;cursor:pointer}
+.leave-type-panel form select{border:1px solid #d9e0ea;border-radius:8px;padding:10px 12px;background:#fff;font:inherit}
+.leave-calculated{padding:12px 14px;background:#f1f5ff;border:1px solid #dce6ff;border-radius:9px;color:#344d7a;font-size:13px}
+.leave-calculated strong{color:#1d4ca8}
+.leave-calculated small{display:block;margin-top:4px;color:#667085;font-weight:400}
+.leave-form-hint{margin:0;color:#667085;font-size:12px}
+.leave-reviewer{margin-top:7px!important;padding-top:6px;border-top:1px solid #edf0f4;color:#475467!important;font-weight:600}
+@media(max-width:600px){.leave-holiday-list span{width:100%;justify-content:space-between}.leave-type-panel form select{width:100%}}
