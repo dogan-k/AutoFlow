@@ -9,6 +9,7 @@ import Dashboard from "./pages/Dashboard";
 import Companies from "./pages/Companies";
 import Personnel from "./pages/Personnel";
 import HRManagement from "./pages/HRManagement";
+import LeaveManagement from "./pages/LeaveManagement";
 import Operations from "./pages/Operations";
 import Vehicles from "./pages/Vehicles";
 import Documents from "./pages/Documents";
@@ -31,6 +32,7 @@ function MainLayout() {
             <Route path="/companies" element={<Companies />} />
             <Route path="/personnel" element={<Personnel />} />
             <Route path="/hr" element={<HRManagement />} />
+            <Route path="/leaves" element={<LeaveManagement />} />
             <Route path="/operations" element={<Operations />} />
             <Route path="/vehicles" element={<Vehicles />} />
             <Route path="/documents" element={<Documents />} />
