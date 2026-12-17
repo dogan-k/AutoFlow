@@ -198,8 +198,9 @@ export default function HRManagement() {
                     {children.map(child => renderNode(child, depth + 1, [...trail, item.id]))}
                   </div>;
                 };
-                roots.forEach(root => renderNode(root));
-                items.filter(p => !seen.has(p.id)).forEach(item => renderNode(item));
+                const tree = roots.map(root => renderNode(root));
+                const remaining = items.filter(p => !seen.has(p.id)).map(item => renderNode(item));
+                return <>{tree}{remaining}</>;
               };
               return <section className="hr-org-department" key={dept.id}>
                 <div className="hr-org-dept-head"><div><span>{companyMap[dept.company_id] || "Şirket"}</span><h3>{dept.department_name}</h3></div><div className="hr-org-manager">Yönetici: <strong>{personnelMap[dept.manager_personnel_id] || "Atanmadı"}</strong></div></div>
