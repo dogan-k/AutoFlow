@@ -25,6 +25,11 @@ function Sidebar() {
                                                                                           path: "/hr"
                                                                                     },
                                                                                     {
+                                                                                          name: "İzin Yönetimi",
+                                                                                          icon: "🗓️",
+                                                                                          path: "/leaves"
+                                                                                    },
+                                                                                    {
                                                                                           name: "Operasyonlar",
                                                                                                 icon: "📋",
                                                                                                       path: "/operations"
