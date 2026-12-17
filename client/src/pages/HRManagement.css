@@ -40,3 +40,9 @@
 .hr-org-card span,.hr-org-card small{font-size:11px;color:#667085}
 .hr-org-empty{margin:0;color:#98a2b3;font-size:13px}
 @media(max-width:600px){.hr-org-department{padding:12px}.hr-org-dept-head{align-items:flex-start;flex-direction:column}.hr-org-manager{text-align:left}.hr-org-node{margin-left:0!important}.hr-org-card{min-width:0;width:100%}}
+
+.hr-tabs{flex-wrap:wrap}
+.hr-org-section{margin:12px 0 4px;padding:12px;border:1px dashed #dce6f5;border-radius:9px;background:#fbfcff}
+.hr-org-section h4{margin:0 0 8px;color:#344054;font-size:13px}
+.hr-org-section .hr-org-node{margin-top:8px}
+@media(max-width:600px){.hr-org-section{padding:9px}}
