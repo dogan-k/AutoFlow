@@ -432,6 +432,55 @@ onClick={() => setShowForm(false)}
 <form onSubmit={handleSubmit}>
 <div className="personnel-form-grid">
 <label>
+Personel Numarası
+<input
+name="employee_number"
+value={form.employee_number}
+onChange={handleChange}
+/>
+</label>
+
+<label>
+Telefon
+<input
+name="phone"
+value={form.phone}
+onChange={handleChange}
+/>
+</label>
+
+<label>
+E-posta
+<input
+type="email"
+name="email"
+value={form.email}
+onChange={handleChange}
+/>
+</label>
+
+
+<label>
+Şirket
+<select
+name="company_id"
+value={form.company_id}
+onChange={(event) => setForm((current) => ({ ...current, company_id: event.target.value, department_id: "", hr_position_id: "" }))}
+>
+<option value="">Şirket seçiniz</option>
+
+{companies.map((company) => (
+<option
+key={company.id}
+value={company.id}
+>
+{company.company_name}
+</option>
+))}
+</select>
+</label>
+
+<label>
 Ad Soyad *
 <input
 name="full_name"
@@ -473,62 +522,7 @@ disabled={!form.department_id}
 ))}
 </select>
 </label>
-<label>
-Personel Numarası
-<input
-name="employee_number"
-value={form.employee_number}
-onChange={handleChange}
-/>
-</label>
 
-<label>
-Telefon
-<input
-name="phone"
-value={form.phone}
-onChange={handleChange}
-/>
-</label>
-
-<label>
-E-posta
-<input
-type="email"
-name="email"
-value={form.email}
-onChange={handleChange}
-/>
-</label>
-
-<label>
-Görev
-<input
-name="position"
-value={form.position}
-onChange={handleChange}
-/>
-</label>
-
-<label>
-Şirket
-<select
-name="company_id"
-value={form.company_id}
-onChange={handleChange}
->
-<option value="">Şirket seçiniz</option>
-
-{companies.map((company) => (
-<option
-key={company.id}
-value={company.id}
->
-{company.company_name}
-</option>
-))}
-</select>
-</label>
 
 <label>
 T.C. Kimlik Numarası
