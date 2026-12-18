@@ -123,7 +123,7 @@ begin
       v_hours := round(extract(epoch from (v_now-greatest(v_scheduled_end,v_last.scanned_at)))/3600.0,2);
       if v_hours > 0 then
         insert into public.hr_overtime_requests(personnel_id,work_date,start_time,end_time,reason)
-        values(v_person.id,v_work_date,greatest(v_scheduled_end,v_last.scanned_at),v_now,'Barkod puantajından otomatik hesaplandı');
+        values(v_person.id,v_work_date,v_scheduled_end,v_now,'Barkod puantajından otomatik hesaplandı');
       end if;
     end if;
   end if;
