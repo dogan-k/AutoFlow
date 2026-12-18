@@ -32,7 +32,8 @@ function CompanyLocations() {
     if (isAdmin) {
       const { data: permissionRows, error: permissionError } = await supabase
         .from("hr_company_location_editors")
-        .select("id,company_id,user_id,created_at")
+        .select("id,company_id,user_id,created_at,is_active")
+        .eq("is_active", true)
         .order("created_at", { ascending: false });
       if (!permissionError) setEditors(permissionRows || []);
     }
