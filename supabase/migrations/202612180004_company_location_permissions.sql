@@ -39,7 +39,8 @@ BEGIN
     ON public.hr_company_location_editors FOR SELECT TO authenticated
     USING (user_id=auth.uid() AND is_active=TRUE);
   END IF;
-END $;
+END;
+$;
 
 GRANT SELECT, INSERT, UPDATE ON public.hr_company_location_editors TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.hr_company_location_editors_id_seq TO authenticated;
