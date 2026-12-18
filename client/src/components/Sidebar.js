@@ -30,6 +30,11 @@ function Sidebar() {
                                                                                           path: "/leaves"
                                                                                     },
                                                                                     {
+                                                                                          name: "Puantaj ve Vardiya",
+                                                                                          icon: "⏱️",
+                                                                                          path: "/attendance"
+                                                                                    },
+                                                                                    {
                                                                                           name: "Operasyonlar",
                                                                                                 icon: "📋",
                                                                                                       path: "/operations"
