@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.hr_company_location_editors (
 
 ALTER TABLE public.hr_company_location_editors ENABLE ROW LEVEL SECURITY;
 
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies
