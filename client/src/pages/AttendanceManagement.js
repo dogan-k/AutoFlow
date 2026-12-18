@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../services/supabase";
 import { useAuth } from "../context/AuthContext";
+import "../styles/AttendanceManagement.css";
 
 const today = () => {
   const d = new Date();
