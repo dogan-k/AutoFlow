@@ -65,7 +65,7 @@ function AttendanceManagement() {
   const videoRef = useRef(null);
   const cameraStream = useRef(null);
   const cameraTimer = useRef(null);
-  const lastScan = useRef({ value:"", at:0 });\n  const scanLock = useRef(false);
+  const lastScan = useRef({ value:"", at:0 });
 
   const loadData = useCallback(async () => {
     setLoading(true); setError("");
