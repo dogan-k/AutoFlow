@@ -266,7 +266,7 @@ function AttendanceManagement() {
         {scanMessage && <div className="attendance-scan-result" role="status">{scanMessage}</div>}
         {scanBusy && <p className="attendance-hint">Okutma işleniyor...</p>}
       </section>
-      <section className="attendance-panel"><h2>Personel Barkodları</h2>
+      <section className="attendance-panel"><div className="attendance-barcode-heading"><h2>Personel Barkodları</h2><button type="button" onClick={()=>window.print()}>Barkodları Yazdır</button></div>
         <p className="attendance-hint">Her personele rastgele ve tahmin edilmesi zor bir barkod kodu atanır. Mevcut personel numarası veya T.C. kimlik numarası barkod olarak kullanılmaz.</p>
         <div className="attendance-table-wrap"><table><thead><tr><th>Personel</th><th>Personel No</th><th>Barkod Kodu</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
           {activePersonnel.map(p=>{const b=barcodes.find(x=>String(x.personnel_id)===String(p.id)&&x.is_active);return <tr key={p.id}><td>{p.full_name}</td><td>{p.employee_number||"—"}</td><td>{b?<><BarcodeGraphic value={b.barcode_value}/><small className="attendance-barcode-code">{b.barcode_value}</small></>:"Henüz atanmadı"}</td><td>{b?"Aktif":"—"}</td><td>{!b&&<button type="button" disabled={saving} onClick={()=>assignBarcode(p.id)}>Barkod Oluştur</button>}</td></tr>;})}
