@@ -44,6 +44,12 @@ END $$;
 GRANT SELECT, INSERT, UPDATE ON public.hr_company_location_editors TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.hr_company_location_editors_id_seq TO authenticated;
 
+-- Ensure GPS columns exist even if the earlier geofence migration was not applied.
+ALTER TABLE public.hr_company_attendance_qr
+  ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION,
+  ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION,
+  ADD COLUMN IF NOT EXISTS allowed_radius_m INTEGER NOT NULL DEFAULT 100;
+
 CREATE OR REPLACE FUNCTION public.hr_get_manageable_company_locations()
 RETURNS TABLE(company_id BIGINT, company_name TEXT, latitude DOUBLE PRECISION, longitude DOUBLE PRECISION, allowed_radius_m INTEGER)
 LANGUAGE sql
