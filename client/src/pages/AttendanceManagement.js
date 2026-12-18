@@ -173,20 +173,47 @@ function AttendanceManagement() {
   const processBarcode = async (raw, source) => {
     const code = String(raw || "").trim().toUpperCase();
     if (!code || scanLock.current) return;
+
     const now = Date.now();
-    if (lastScan.current.value === code && now-lastScan.current.at < 5000) return;
-    lastScan.current = {value:code,at:now};
-    setScanBusy(true); setScanMessage("");
-    const {data,error:scanError} = await supabase.rpc("hr_register_barcode_punch", {
-      p_barcode:code, p_source:source
-    });
-    setScanBusy(false);
-    if (scanError) { setScanMessage("İşlem başarısız: " + scanError.message); return; }
-    if (data?.duplicate) { setScanMessage(data.personnel + " için mükerrer okutma engellendi."); return; }
-    setScanMessage((data?.personnel || "Personel") + " · " + (data?.event_type === "IN" ? "GİRİŞ" : "ÇIKIŞ") +
-      " kaydedildi · " + new Date(data?.scanned_at || Date.now()).toLocaleTimeString("tr-TR"));
-    await loadData();
-    if (source === "usb") scannerInput.current?.focus();
+    if (lastScan.current.value === code && now - lastScan.current.at < 5000) return;
+
+    scanLock.current = true;
+    lastScan.current = { value: code, at: now };
+    setScanBusy(true);
+    setScanMessage("");
+
+    try {
+      const { data, error: scanError } = await supabase.rpc("hr_register_barcode_punch", {
+        p_barcode: code,
+        p_source: source
+      });
+
+      if (scanError) {
+        lastScan.current = { value: "", at: 0 };
+        setScanMessage("İşlem başarısız: " + scanError.message);
+        return;
+      }
+
+      if (data?.duplicate) {
+        setScanMessage((data.personnel || "Personel") + " için mükerrer okutma engellendi.");
+        return;
+      }
+
+      setScanMessage(
+        (data?.personnel || "Personel") + " · " +
+        (data?.event_type === "IN" ? "GİRİŞ" : "ÇIKIŞ") +
+        " kaydedildi · " +
+        new Date(data?.scanned_at || Date.now()).toLocaleTimeString("tr-TR")
+      );
+      await loadData();
+    } catch (scanException) {
+      lastScan.current = { value: "", at: 0 };
+      setScanMessage("Barkod okutma hatası: " + (scanException?.message || "Bilinmeyen hata"));
+    } finally {
+      scanLock.current = false;
+      setScanBusy(false);
+      if (source === "usb") scannerInput.current?.focus();
+    }
   };
 
   const stopCamera = () => {
