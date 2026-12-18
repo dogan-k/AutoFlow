@@ -7,6 +7,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 import Dashboard from "./pages/Dashboard";
 import Companies from "./pages/Companies";
+import CompanyLocations from "./pages/CompanyLocations";
 import Personnel from "./pages/Personnel";
 import HRManagement from "./pages/HRManagement";
 import LeaveManagement from "./pages/LeaveManagement";
@@ -31,6 +32,7 @@ function MainLayout() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/companies" element={<Companies />} />
+            <Route path="/company-locations" element={<CompanyLocations />} />
             <Route path="/personnel" element={<Personnel />} />
             <Route path="/hr" element={<HRManagement />} />
             <Route path="/leaves" element={<LeaveManagement />} />
