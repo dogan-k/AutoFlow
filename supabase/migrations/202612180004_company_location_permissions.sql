@@ -3,8 +3,8 @@
 
 CREATE TABLE IF NOT EXISTS public.hr_company_location_editors (
   id BIGSERIAL PRIMARY KEY,
-  company_id BIGINT NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  company_id BIGINT NOT NULL REFERENCES public.companies(id) ON DELETE RESTRICT,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   granted_by UUID REFERENCES auth.users(id),
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -41,7 +41,7 @@ BEGIN
   END IF;
 END $;
 
-GRANT SELECT, INSERT, DELETE ON public.hr_company_location_editors TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.hr_company_location_editors TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.hr_company_location_editors_id_seq TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.hr_get_manageable_company_locations()
