@@ -206,7 +206,7 @@ function AttendanceManagement() {
       setScanMessage("Bu tarayıcı barkod algılamayı desteklemiyor. USB okuyucu kullanın veya güncel Chrome ile tekrar deneyin."); return;
     }
     try {
-      const detector = new window.BarcodeDetector({formats:["code_128","ean_13","ean_8","qr_code","upc_a","upc_e"]});
+      const detector = new window.BarcodeDetector({formats:["code_39","code_128","ean_13","ean_8","qr_code","upc_a","upc_e"]});
       const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
       cameraStream.current = stream;
       if (videoRef.current) {
