@@ -11,6 +11,33 @@ const blankShift = { name:"", start_time:"09:00", end_time:"18:00", break_minute
 const blankAssignment = { personnel_id:"", shift_id:"", start_date:today(), end_date:"", weekdays:["1","2","3","4","5"] };
 const blankAttendance = { personnel_id:"", work_date:today(), shift_id:"", check_in:"09:00", check_out:"18:00", break_minutes:"60", status:"present", note:"" };
 const blankOvertime = { personnel_id:"", work_date:today(), start_time:"18:00", end_time:"20:00", reason:"" };
+const CODE39 = {
+  "0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw",
+  "5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn",
+  "A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn",
+  "F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn",
+  "K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn",
+  "P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn",
+  "U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn",
+  "Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","$":"nwnwnwnnn",
+  "/":"nwnwnnnwn","+":"nwnnnwnwn","%":"nnnwnwnwn","*":"nwnnwnwnn"
+};
+function BarcodeGraphic({value}) {
+  const encoded = "*" + String(value || "").toUpperCase() + "*";
+  let x = 0;
+  const bars = [];
+  for (const char of encoded) {
+    const pattern = CODE39[char];
+    if (!pattern) continue;
+    pattern.split("").forEach((size,index) => {
+      const width = size === "w" ? 5 : 2;
+      if (index % 2 === 0) bars.push(<rect key={char+"-"+x} x={x} y="0" width={width} height="42" />);
+      x += width;
+    });
+    x += 2;
+  }
+  return <svg className="attendance-barcode-svg" viewBox={"0 0 "+x+" 42"} role="img" aria-label={"Barkod "+value}>{bars}</svg>;
+}
 const statusText = { present:"Geldi", absent:"Gelmedi", late:"Geç geldi", leave:"İzinli", holiday:"Tatil", pending:"Beklemede", approved:"Onaylandı", rejected:"Reddedildi" };
 
 function AttendanceManagement() {
@@ -38,7 +65,7 @@ function AttendanceManagement() {
   const videoRef = useRef(null);
   const cameraStream = useRef(null);
   const cameraTimer = useRef(null);
-  const lastScan = useRef({ value:"", at:0 });
+  const lastScan = useRef({ value:"", at:0 });\n  const scanLock = useRef(false);
 
   const loadData = useCallback(async () => {
     setLoading(true); setError("");
@@ -144,7 +171,7 @@ function AttendanceManagement() {
 
   const processBarcode = async (raw, source) => {
     const code = String(raw || "").trim().toUpperCase();
-    if (!code || scanBusy) return;
+    if (!code || scanLock.current) return;
     const now = Date.now();
     if (lastScan.current.value === code && now-lastScan.current.at < 5000) return;
     lastScan.current = {value:code,at:now};
@@ -242,7 +269,7 @@ function AttendanceManagement() {
       <section className="attendance-panel"><h2>Personel Barkodları</h2>
         <p className="attendance-hint">Her personele rastgele ve tahmin edilmesi zor bir barkod kodu atanır. Mevcut personel numarası veya T.C. kimlik numarası barkod olarak kullanılmaz.</p>
         <div className="attendance-table-wrap"><table><thead><tr><th>Personel</th><th>Personel No</th><th>Barkod Kodu</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-          {activePersonnel.map(p=>{const b=barcodes.find(x=>String(x.personnel_id)===String(p.id)&&x.is_active);return <tr key={p.id}><td>{p.full_name}</td><td>{p.employee_number||"—"}</td><td><code>{b?.barcode_value||"Henüz atanmadı"}</code></td><td>{b?"Aktif":"—"}</td><td>{!b&&<button type="button" disabled={saving} onClick={()=>assignBarcode(p.id)}>Barkod Oluştur</button>}</td></tr>;})}
+          {activePersonnel.map(p=>{const b=barcodes.find(x=>String(x.personnel_id)===String(p.id)&&x.is_active);return <tr key={p.id}><td>{p.full_name}</td><td>{p.employee_number||"—"}</td><td>{b?<><BarcodeGraphic value={b.barcode_value}/><small className="attendance-barcode-code">{b.barcode_value}</small></>:"Henüz atanmadı"}</td><td>{b?"Aktif":"—"}</td><td>{!b&&<button type="button" disabled={saving} onClick={()=>assignBarcode(p.id)}>Barkod Oluştur</button>}</td></tr>;})}
           {!activePersonnel.length&&<tr><td colSpan="5">Aktif personel bulunamadı.</td></tr>}
         </tbody></table></div>
       </section></>}
