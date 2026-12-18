@@ -6,26 +6,40 @@ CREATE TABLE IF NOT EXISTS public.hr_company_location_editors (
   company_id BIGINT NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   granted_by UUID REFERENCES auth.users(id),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE(company_id, user_id)
 );
 
 ALTER TABLE public.hr_company_location_editors ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS hr_company_location_editors_admin_all ON public.hr_company_location_editors;
-CREATE POLICY hr_company_location_editors_admin_all
-ON public.hr_company_location_editors FOR ALL TO authenticated
-USING (EXISTS (
-  SELECT 1 FROM public.user_profiles up WHERE up.id=auth.uid() AND up.role='admin'
-))
-WITH CHECK (EXISTS (
-  SELECT 1 FROM public.user_profiles up WHERE up.id=auth.uid() AND up.role='admin'
-));
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='hr_company_location_editors'
+      AND policyname='hr_company_location_editors_admin_all'
+  ) THEN
+    CREATE POLICY hr_company_location_editors_admin_all
+    ON public.hr_company_location_editors FOR ALL TO authenticated
+    USING (EXISTS (
+      SELECT 1 FROM public.user_profiles up WHERE up.id=auth.uid() AND up.role='admin'
+    ))
+    WITH CHECK (EXISTS (
+      SELECT 1 FROM public.user_profiles up WHERE up.id=auth.uid() AND up.role='admin'
+    ));
+  END IF;
 
-DROP POLICY IF EXISTS hr_company_location_editors_read_own ON public.hr_company_location_editors;
-CREATE POLICY hr_company_location_editors_read_own
-ON public.hr_company_location_editors FOR SELECT TO authenticated
-USING (user_id=auth.uid());
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='public' AND tablename='hr_company_location_editors'
+      AND policyname='hr_company_location_editors_read_own'
+  ) THEN
+    CREATE POLICY hr_company_location_editors_read_own
+    ON public.hr_company_location_editors FOR SELECT TO authenticated
+    USING (user_id=auth.uid() AND is_active=TRUE);
+  END IF;
+END $;
 
 GRANT SELECT, INSERT, DELETE ON public.hr_company_location_editors TO authenticated;
 GRANT USAGE, SELECT ON SEQUENCE public.hr_company_location_editors_id_seq TO authenticated;
@@ -40,7 +54,7 @@ AS $$
   FROM public.companies c
   LEFT JOIN public.hr_company_attendance_qr q ON q.company_id=c.id
   WHERE EXISTS (SELECT 1 FROM public.user_profiles up WHERE up.id=auth.uid() AND up.role='admin')
-     OR EXISTS (SELECT 1 FROM public.hr_company_location_editors e WHERE e.company_id=c.id AND e.user_id=auth.uid())
+     OR EXISTS (SELECT 1 FROM public.hr_company_location_editors e WHERE e.company_id=c.id AND e.user_id=auth.uid() AND e.is_active=TRUE)
   ORDER BY c.company_name;
 $$;
 
@@ -62,7 +76,7 @@ BEGIN
   SELECT EXISTS(SELECT 1 FROM public.user_profiles WHERE id=auth.uid() AND role='admin') INTO v_is_admin;
   IF NOT v_is_admin AND NOT EXISTS (
     SELECT 1 FROM public.hr_company_location_editors
-    WHERE company_id=p_company_id AND user_id=auth.uid()
+    WHERE company_id=p_company_id AND user_id=auth.uid() AND is_active=TRUE
   ) THEN
     RAISE EXCEPTION 'Bu şirketin konumunu düzenleme yetkiniz bulunmuyor.';
   END IF;
@@ -98,7 +112,7 @@ SECURITY DEFINER
 SET search_path=public
 AS $$
 BEGIN
-  IF NOT EXISTS(SELECT 1 FROM public.user_profiles WHERE id=auth.uid() AND role='admin') THEN
+  IF auth.uid() IS NULL OR NOT EXISTS(SELECT 1 FROM public.user_profiles WHERE id=auth.uid() AND role='admin') THEN
     RAISE EXCEPTION 'Bu işlem yalnızca admin tarafından yapılabilir.';
   END IF;
   IF NOT EXISTS(SELECT 1 FROM public.companies WHERE id=p_company_id) THEN
@@ -107,9 +121,10 @@ BEGIN
   IF NOT EXISTS(SELECT 1 FROM public.user_profiles WHERE id=p_user_id) THEN
     RAISE EXCEPTION 'Kullanıcı bulunamadı.';
   END IF;
-  INSERT INTO public.hr_company_location_editors(company_id,user_id,granted_by)
-  VALUES(p_company_id,p_user_id,auth.uid())
-  ON CONFLICT(company_id,user_id) DO NOTHING;
+  INSERT INTO public.hr_company_location_editors(company_id,user_id,granted_by,is_active)
+  VALUES(p_company_id,p_user_id,auth.uid(),TRUE)
+  ON CONFLICT(company_id,user_id) DO UPDATE SET
+    is_active=TRUE, granted_by=auth.uid();
 END;
 $$;
 
@@ -126,8 +141,9 @@ BEGIN
   IF NOT EXISTS(SELECT 1 FROM public.user_profiles WHERE id=auth.uid() AND role='admin') THEN
     RAISE EXCEPTION 'Bu işlem yalnızca admin tarafından yapılabilir.';
   END IF;
-  DELETE FROM public.hr_company_location_editors
-  WHERE company_id=p_company_id AND user_id=p_user_id;
+  UPDATE public.hr_company_location_editors
+  SET is_active=FALSE
+  WHERE company_id=p_company_id AND user_id=p_user_id AND is_active=TRUE;
 END;
 $$;
 
