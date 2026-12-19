@@ -29,7 +29,6 @@ function AttendanceManagement() {
   const [overtimeForm, setOvertimeForm] = useState(blankOvertime);
   const [error, setError] = useState("");
   const [qrInput, setQrInput] = useState("");
-  const [scanSource, setScanSource] = useState("usb");
   const [scanMessage, setScanMessage] = useState("");
   const [scanBusy, setScanBusy] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
@@ -142,7 +141,7 @@ function AttendanceManagement() {
         e => reject(new Error(e.code === 1 ? "Konum izni verilmedi. Puantaj için GPS izni zorunludur." : "GPS konumu alınamadı. Konum servislerini açıp tekrar deneyin.")),
         {enableHighAccuracy:true,timeout:15000,maximumAge:0}));
       const {data,error:scanError}=await supabase.rpc("hr_register_company_qr_punch",{
-        p_qr_token:token,p_latitude:position.coords.latitude,p_longitude:position.coords.longitude
+        p_qr_token:token,p_latitude:position.coords.latitude,p_longitude:position.coords.longitude,p_accuracy_m:position.coords.accuracy
       });
       if(scanError) throw scanError;
       setScanMessage((data?.personnel || "Personel")+" · "+(data?.action==="IN"?"GİRİŞ":"ÇIKIŞ")+
