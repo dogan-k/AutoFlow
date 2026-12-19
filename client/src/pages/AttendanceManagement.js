@@ -171,7 +171,7 @@ function AttendanceManagement() {
       setScanMessage("Kamera erişimi için HTTPS bağlantısı ve desteklenen bir tarayıcı gerekir."); return;
     }
     if (!("BarcodeDetector" in window)) {
-      setScanMessage("Bu tarayıcı barkod algılamayı desteklemiyor. USB okuyucu kullanın veya güncel Chrome ile tekrar deneyin."); return;
+      setScanMessage("Bu tarayıcı QR kod algılamayı desteklemiyor. Güncel Chrome kullanın."); return;
     }
     try {
       const detector = new window.BarcodeDetector({formats:["qr_code"]});
