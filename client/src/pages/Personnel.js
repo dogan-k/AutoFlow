@@ -102,7 +102,8 @@ hr_position_id: form.hr_position_id ? Number(form.hr_position_id) : null,
 company_id: form.company_id ? Number(form.company_id) : null,
 status: form.status, identity_number: safeTrim(form.identity_number) || null,
 employee_number: safeTrim(form.employee_number) || null, address: safeTrim(form.address) || null,
-hire_date: safeTrim(form.hire_date) || null, photo_path: safeTrim(form.photo_path) || null,\nuser_id: safeTrim(form.user_id) || null,
+hire_date: safeTrim(form.hire_date) || null, photo_path: safeTrim(form.photo_path) || null,
+user_id: safeTrim(form.user_id) || null,
 };
 const result = editingId
 ? await supabase.from("personnel").update(payload).eq("id", editingId)
