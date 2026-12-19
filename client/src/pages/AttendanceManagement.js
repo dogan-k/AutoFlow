@@ -11,33 +11,6 @@ const blankShift = { name:"", start_time:"09:00", end_time:"18:00", break_minute
 const blankAssignment = { personnel_id:"", shift_id:"", start_date:today(), end_date:"", weekdays:["1","2","3","4","5"] };
 const blankAttendance = { personnel_id:"", work_date:today(), shift_id:"", check_in:"09:00", check_out:"18:00", break_minutes:"60", status:"present", note:"" };
 const blankOvertime = { personnel_id:"", work_date:today(), start_time:"18:00", end_time:"20:00", reason:"" };
-const CODE39 = {
-  "0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw",
-  "5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn",
-  "A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn",
-  "F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn",
-  "K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn",
-  "P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn",
-  "U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn",
-  "Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","$":"nwnwnwnnn",
-  "/":"nwnwnnnwn","+":"nwnnnwnwn","%":"nnnwnwnwn","*":"nwnnwnwnn"
-};
-function BarcodeGraphic({value}) {
-  const encoded = "*" + String(value || "").toUpperCase() + "*";
-  let x = 0;
-  const bars = [];
-  for (const char of encoded) {
-    const pattern = CODE39[char];
-    if (!pattern) continue;
-    pattern.split("").forEach((size,index) => {
-      const width = size === "w" ? 5 : 2;
-      if (index % 2 === 0) bars.push(<rect key={char+"-"+x} x={x} y="0" width={width} height="42" />);
-      x += width;
-    });
-    x += 2;
-  }
-  return <svg className="attendance-barcode-svg" viewBox={"0 0 "+x+" 42"} role="img" aria-label={"Barkod "+value}>{bars}</svg>;
-}
 const statusText = { present:"Geldi", absent:"Gelmedi", late:"Geç geldi", leave:"İzinli", holiday:"Tatil", pending:"Beklemede", approved:"Onaylandı", rejected:"Reddedildi" };
 
 function AttendanceManagement() {
@@ -55,13 +28,11 @@ function AttendanceManagement() {
   const [attendanceForm, setAttendanceForm] = useState(blankAttendance);
   const [overtimeForm, setOvertimeForm] = useState(blankOvertime);
   const [error, setError] = useState("");
-  const [barcodes, setBarcodes] = useState([]);
-  const [barcodeInput, setBarcodeInput] = useState("");
+  const [qrInput, setQrInput] = useState("");
   const [scanSource, setScanSource] = useState("usb");
   const [scanMessage, setScanMessage] = useState("");
   const [scanBusy, setScanBusy] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
-  const scannerInput = useRef(null);
   const videoRef = useRef(null);
   const cameraStream = useRef(null);
   const cameraTimer = useRef(null);
@@ -75,14 +46,13 @@ function AttendanceManagement() {
       supabase.from("hr_shifts").select("*").order("name"),
       supabase.from("hr_shift_assignments").select("*").order("start_date",{ascending:false}),
       supabase.from("hr_attendance_records").select("*").order("work_date",{ascending:false}).limit(500),
-      supabase.from("hr_overtime_requests").select("*").order("work_date",{ascending:false}).limit(500),
-      supabase.from("hr_personnel_barcodes").select("*").order("created_at",{ascending:false})
+      supabase.from("hr_overtime_requests").select("*").order("work_date",{ascending:false}).limit(500)
     ]);
     const failed = results.find(r => r.error);
     if (failed) setError("Veriler yüklenemedi: " + failed.error.message);
     setPersonnel(results[0].data || []); setShifts(results[1].data || []);
     setAssignments(results[2].data || []); setRecords(results[3].data || []);
-    setOvertimes(results[4].data || []); setBarcodes(results[5].data || []); setLoading(false);
+    setOvertimes(results[4].data || []); setLoading(false);
   }, []);
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -157,62 +127,33 @@ function AttendanceManagement() {
     }).eq("id",item.id).eq("status","pending"));
   };
 
-  const assignBarcode = async personnelId => {
-    if (barcodes.some(b => String(b.personnel_id) === String(personnelId) && b.is_active)) {
-      setError("Bu personelin zaten aktif barkodu var."); return;
-    }
-    const bytes = new Uint8Array(16);
-    window.crypto.getRandomValues(bytes);
-    const code = "DF" + Array.from(bytes, b => b.toString(16).padStart(2,"0")).join("").toUpperCase();
-    const result = await save(() => supabase.from("hr_personnel_barcodes").upsert([{
-      personnel_id:Number(personnelId), barcode_value:code, is_active:true, created_by:user?.id || null
-    }], {onConflict:"personnel_id"}));
-    if (result) setScanMessage("Yeni personel barkodu oluşturuldu.");
-  };
-
-  const processBarcode = async (raw, source) => {
-    const code = String(raw || "").trim().toUpperCase();
-    if (!code || scanLock.current) return;
-
+  const processCompanyQR = async raw => {
+    const scanned = String(raw || "").trim();
+    const token = scanned.startsWith("DUFFY-ATTENDANCE:") ? scanned.slice("DUFFY-ATTENDANCE:".length) : scanned;
+    if (!token || scanLock.current) return;
     const now = Date.now();
-    if (lastScan.current.value === code && now - lastScan.current.at < 5000) return;
-
+    if (lastScan.current.value === token && now - lastScan.current.at < 5000) return;
     scanLock.current = true;
-    lastScan.current = { value: code, at: now };
-    setScanBusy(true);
-    setScanMessage("");
-
+    lastScan.current = { value: token, at: now };
+    setScanBusy(true); setScanMessage("");
     try {
-      const { data, error: scanError } = await supabase.rpc("hr_register_barcode_punch", {
-        p_barcode: code,
-        p_source: source
+      if (!navigator.geolocation) throw new Error("Tarayıcınız GPS konumunu desteklemiyor.");
+      const position = await new Promise((resolve,reject) => navigator.geolocation.getCurrentPosition(resolve,
+        e => reject(new Error(e.code === 1 ? "Konum izni verilmedi. Puantaj için GPS izni zorunludur." : "GPS konumu alınamadı. Konum servislerini açıp tekrar deneyin.")),
+        {enableHighAccuracy:true,timeout:15000,maximumAge:0}));
+      const {data,error:scanError}=await supabase.rpc("hr_register_company_qr_punch",{
+        p_qr_token:token,p_latitude:position.coords.latitude,p_longitude:position.coords.longitude
       });
-
-      if (scanError) {
-        lastScan.current = { value: "", at: 0 };
-        setScanMessage("İşlem başarısız: " + scanError.message);
-        return;
-      }
-
-      if (data?.duplicate) {
-        setScanMessage((data.personnel || "Personel") + " için mükerrer okutma engellendi.");
-        return;
-      }
-
-      setScanMessage(
-        (data?.personnel || "Personel") + " · " +
-        (data?.event_type === "IN" ? "GİRİŞ" : "ÇIKIŞ") +
-        " kaydedildi · " +
-        new Date(data?.scanned_at || Date.now()).toLocaleTimeString("tr-TR")
-      );
+      if(scanError) throw scanError;
+      setScanMessage((data?.personnel || "Personel")+" · "+(data?.action==="IN"?"GİRİŞ":"ÇIKIŞ")+
+        " kaydedildi · "+new Date(data?.scanned_at || Date.now()).toLocaleTimeString("tr-TR")+
+        (data?.distance_m != null ? " · Şirkete uzaklık "+data.distance_m+" m" : ""));
       await loadData();
-    } catch (scanException) {
-      lastScan.current = { value: "", at: 0 };
-      setScanMessage("Barkod okutma hatası: " + (scanException?.message || "Bilinmeyen hata"));
+    } catch (e) {
+      lastScan.current = {value:"",at:0};
+      setScanMessage("İşlem başarısız: "+(e?.message || "Bilinmeyen hata"));
     } finally {
-      scanLock.current = false;
-      setScanBusy(false);
-      if (source === "usb") scannerInput.current?.focus();
+      scanLock.current=false; setScanBusy(false);
     }
   };
 
@@ -234,7 +175,7 @@ function AttendanceManagement() {
       setScanMessage("Bu tarayıcı barkod algılamayı desteklemiyor. USB okuyucu kullanın veya güncel Chrome ile tekrar deneyin."); return;
     }
     try {
-      const detector = new window.BarcodeDetector({formats:["code_39","code_128","ean_13","ean_8","qr_code","upc_a","upc_e"]});
+      const detector = new window.BarcodeDetector({formats:["qr_code"]});
       const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
       cameraStream.current = stream;
       if (videoRef.current) {
@@ -246,7 +187,7 @@ function AttendanceManagement() {
         if (!videoRef.current || videoRef.current.readyState < 2 || scanBusy) return;
         try {
           const found = await detector.detect(videoRef.current);
-          if (found?.length) await processBarcode(found[0].rawValue,"camera");
+          if (found?.length) await processCompanyQR(found[0].rawValue);
         } catch (_) { /* Bir sonraki kamera karesini dene. */ }
       }, 450);
     } catch (cameraError) {
@@ -263,44 +204,30 @@ function AttendanceManagement() {
   const dateLabel = value => value ? new Date(value + "T12:00:00").toLocaleDateString("tr-TR") : "—";
   const stampLabel = value => value ? new Date(value).toLocaleString("tr-TR") : "—";
   const toggleDay = day => setAssignmentForm(v => ({...v,weekdays:v.weekdays.includes(day) ? v.weekdays.filter(x=>x!==day) : [...v.weekdays,day]}));
-  const tabs = [["attendance","Puantaj"],["barcode","Barkod Okutma"],["shifts","Vardiyalar"],["assignments","Vardiya Atamaları"],["overtime","Fazla Mesai"]];
+  const tabs = [["attendance","Puantaj"],["companyQR","Firma QR Okutma"],["shifts","Vardiyalar"],["assignments","Vardiya Atamaları"],["overtime","Fazla Mesai"]];
 
   return <div className="attendance-page">
     <header className="attendance-header"><div><span>İNSAN KAYNAKLARI</span><h1>Puantaj ve Vardiya Yönetimi</h1><p>Vardiyaları tanımlayın, personele atayın, günlük çalışma ve fazla mesai kayıtlarını yönetin.</p></div><button type="button" onClick={loadData}>↻ Yenile</button></header>
     <nav className="attendance-tabs">{tabs.map(([id,label])=><button key={id} className={tab===id?"active":""} onClick={()=>{setTab(id);setError("");}}>{label}</button>)}</nav>
     {error && <div className="attendance-error">{error}</div>}
     {loading ? <div className="attendance-panel">Veriler yükleniyor...</div> : <>
-      {tab==="barcode" && <><section className="attendance-panel">
-        <h2>Otomatik Barkod Puantajı</h2>
-        <p className="attendance-hint">İlk okutma giriş, açık giriş kaydı bulunan personelin sonraki okutması çıkış olarak kaydedilir. Zaman damgası sunucu tarafından oluşturulur.</p>
-        <div className="attendance-scan-modes">
-          <button type="button" className={scanSource==="usb"?"selected":""} onClick={()=>{stopCamera();setScanSource("usb");setTimeout(()=>scannerInput.current?.focus(),0);}}>USB Barkod Okuyucu</button>
-          <button type="button" className={scanSource==="camera"?"selected":""} onClick={()=>setScanSource("camera")}>Telefon Kamerası</button>
+      {tab==="companyQR" && <section className="attendance-panel">
+        <h2>Şirket QR Koduyla Giriş / Çıkış</h2>
+        <p className="attendance-hint">Kendi şirketinizin ortak QR kodunu kamerayla okutun. Sistem sizi oturumunuzdan tanır; giriş/çıkış türünü otomatik belirler. GPS izni zorunludur ve şirketin izinli yarıçapı dışında kayıt kabul edilmez.</p>
+        <div className="attendance-camera-actions">
+          {!cameraActive ? <button type="button" onClick={startCamera}>QR Okutmayı Başlat</button> : <button type="button" className="secondary" onClick={stopCamera}>Kamerayı Durdur</button>}
         </div>
-        {scanSource==="usb" ? <div className="attendance-scan-box">
-          <label htmlFor="attendance-barcode-input">Barkodu okutun</label>
-          <input id="attendance-barcode-input" ref={scannerInput} autoFocus value={barcodeInput}
-            onChange={e=>setBarcodeInput(e.target.value)}
-            onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();const v=barcodeInput;setBarcodeInput("");processBarcode(v,"usb");}}}
-            placeholder="USB okuyucuyu bağlayın ve barkodu okutun" autoComplete="off"/>
-          <p className="attendance-hint">Okuyucu Enter tuşu gönderdiğinde kayıt otomatik işlenir. Sayfa açık ve giriş alanı odakta olmalıdır.</p>
-        </div> : <div className="attendance-scan-box">
-          <div className="attendance-camera-actions">
-            {!cameraActive ? <button type="button" onClick={startCamera}>Kamerayı Başlat</button> : <button type="button" className="secondary" onClick={stopCamera}>Kamerayı Durdur</button>}
-          </div>
-          <video ref={videoRef} className="attendance-camera" muted playsInline />
-          <p className="attendance-hint">Telefon kamerası için tarayıcı kamera izni ve HTTPS gerekir. Barkodu kameranın önünde sabit tutun.</p>
-        </div>}
+        <video ref={videoRef} className="attendance-camera" muted playsInline />
+        <div className="attendance-scan-box">
+          <label htmlFor="attendance-company-qr-input">QR kod içeriğini elle gir (test / destek)</label>
+          <input id="attendance-company-qr-input" value={qrInput} onChange={e=>setQrInput(e.target.value)}
+            placeholder="DUFFY-ATTENDANCE:... " autoComplete="off"/>
+          <button type="button" disabled={scanBusy || !qrInput.trim()} onClick={()=>processCompanyQR(qrInput)}>GPS ile Giriş / Çıkış Yap</button>
+        </div>
+        <p className="attendance-hint">Kamera için HTTPS, güncel tarayıcı ve QR kodu algılama desteği gerekir. GPS alınamazsa işlem reddedilir.</p>
         {scanMessage && <div className="attendance-scan-result" role="status">{scanMessage}</div>}
-        {scanBusy && <p className="attendance-hint">Okutma işleniyor...</p>}
-      </section>
-      <section className="attendance-panel"><div className="attendance-barcode-heading"><h2>Personel Barkodları</h2><button type="button" onClick={()=>window.print()}>Barkodları Yazdır</button></div>
-        <p className="attendance-hint">Her personele rastgele ve tahmin edilmesi zor bir barkod kodu atanır. Mevcut personel numarası veya T.C. kimlik numarası barkod olarak kullanılmaz.</p>
-        <div className="attendance-table-wrap"><table><thead><tr><th>Personel</th><th>Personel No</th><th>Barkod Kodu</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-          {activePersonnel.map(p=>{const b=barcodes.find(x=>String(x.personnel_id)===String(p.id)&&x.is_active);return <tr key={p.id}><td>{p.full_name}</td><td>{p.employee_number||"—"}</td><td>{b?<><BarcodeGraphic value={b.barcode_value}/><small className="attendance-barcode-code">{b.barcode_value}</small></>:"Henüz atanmadı"}</td><td>{b?"Aktif":"—"}</td><td>{!b&&<button type="button" disabled={saving} onClick={()=>assignBarcode(p.id)}>Barkod Oluştur</button>}</td></tr>;})}
-          {!activePersonnel.length&&<tr><td colSpan="5">Aktif personel bulunamadı.</td></tr>}
-        </tbody></table></div>
-      </section></>}
+        {scanBusy && <p className="attendance-hint">Konum doğrulanıyor ve puantaj işleniyor...</p>}
+      </section>}
 
       {tab==="shifts" && <><section className="attendance-panel"><h2>Yeni Vardiya Tanımla</h2><form className="attendance-form" onSubmit={addShift}>
         <label>Vardiya adı<input value={shiftForm.name} onChange={e=>setShiftForm(v=>({...v,name:e.target.value}))} placeholder="Örn. Gündüz" required /></label>
