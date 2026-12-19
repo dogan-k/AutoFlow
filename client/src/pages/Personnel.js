@@ -19,7 +19,7 @@ const [editingId, setEditingId] = useState(null);
 const emptyForm = {
 full_name: "", phone: "", email: "", position: "", company_id: "",
 department_id: "", section_id: "", hr_position_id: "", status: "Aktif",
-identity_number: "", employee_number: "", address: "", hire_date: "", photo_path: "",
+identity_number: "", employee_number: "", address: "", hire_date: "", photo_path: "", user_id: "",
 };
 const [form, setForm] = useState(emptyForm);
 
@@ -78,7 +78,7 @@ section_id: person.section_id ? String(person.section_id) : "",
 hr_position_id: person.hr_position_id ? String(person.hr_position_id) : "",
 status: person.status || "Aktif", identity_number: safeTrim(person.identity_number),
 employee_number: safeTrim(person.employee_number), address: safeTrim(person.address),
-hire_date: person.hire_date || "", photo_path: safeTrim(person.photo_path),
+hire_date: person.hire_date || "", photo_path: safeTrim(person.photo_path), user_id: safeTrim(person.user_id),
 });
 setShowForm(true);
 };
@@ -103,6 +103,7 @@ company_id: form.company_id ? Number(form.company_id) : null,
 status: form.status, identity_number: safeTrim(form.identity_number) || null,
 employee_number: safeTrim(form.employee_number) || null, address: safeTrim(form.address) || null,
 hire_date: safeTrim(form.hire_date) || null, photo_path: safeTrim(form.photo_path) || null,
+user_id: safeTrim(form.user_id) || null,
 };
 const result = editingId
 ? await supabase.from("personnel").update(payload).eq("id", editingId)
@@ -170,6 +171,7 @@ return (
 <label>Personel Numarası<input name="employee_number" value={form.employee_number} onChange={handleChange} /></label>
 <label>Telefon<input name="phone" value={form.phone} onChange={handleChange} /></label>
 <label>E-posta<input type="email" name="email" value={form.email} onChange={handleChange} /></label>
+<label>Oturum Kullanıcı UUID (QR puantaj eşleştirmesi)<input name="user_id" value={form.user_id} onChange={handleChange} placeholder="Supabase Auth kullanıcı UUID" /></label>
 <label>Şirket<select name="company_id" value={form.company_id} onChange={event => setForm(current => ({ ...current, company_id: event.target.value, department_id: "", section_id: "", hr_position_id: "" }))}>
 <option value="">Şirket seçiniz</option>{companies.map(company => <option key={company.id} value={company.id}>{company.company_name}</option>)}
 </select></label>
