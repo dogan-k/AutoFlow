@@ -78,6 +78,5 @@ $$;
 REVOKE ALL ON FUNCTION public.hr_get_manageable_company_qrs() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.hr_get_manageable_company_qrs() TO authenticated;
 REVOKE ALL ON FUNCTION public.hr_register_company_qr_punch(TEXT,TEXT) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.hr_register_company_qr_punch(TEXT,DOUBLE PRECISION,DOUBLE PRECISION) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.hr_register_company_qr_punch(TEXT,DOUBLE PRECISION,DOUBLE PRECISION,DOUBLE PRECISION) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.hr_register_company_qr_punch(TEXT,DOUBLE PRECISION,DOUBLE PRECISION,DOUBLE PRECISION) TO authenticated;
