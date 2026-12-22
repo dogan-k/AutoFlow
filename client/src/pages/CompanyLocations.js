@@ -33,8 +33,12 @@ function CompanyLocations() {
     setCompanyQrs(qrData || []);
     const rows = data || [];
     setLocations(rows);
-    if (rows.length && !rows.some(x => String(x.company_id) === String(selectedId))) {
-      setSelectedId(String(rows[0].company_id));
+    if (rows.length) {
+      setSelectedId(current =>
+        rows.some(x => String(x.company_id) === String(current))
+          ? current
+          : String(rows[0].company_id)
+      );
     }
     if (isAdmin) {
       const { data: permissionRows, error: permissionError } = await supabase
@@ -45,7 +49,7 @@ function CompanyLocations() {
       if (!permissionError) setEditors(permissionRows || []);
     }
     setLoading(false);
-  }, [isAdmin, selectedId]);
+  }, [isAdmin]);
 
   useEffect(() => { load(); }, [load]);
 
