@@ -64,7 +64,7 @@ function CompanyLocations() {
     setLatitude(selected.latitude == null ? "" : String(selected.latitude));
     setLongitude(selected.longitude == null ? "" : String(selected.longitude));
     setRadius(String(selected.allowed_radius_m || 100));
-  }, [selectedId, locations]);
+  }, [selectedId, locations, selected]);
 
   const useCurrentLocation = () => {
     setMessage("");
