@@ -54,6 +54,7 @@ function AttendanceQR() {
         (data?.distance_m != null ? " · Şirkete uzaklık " + data.distance_m + " m" : ""));
     } catch (e) {
       lastScanRef.current = { token: "", at: 0 };
+      stopCamera();
       setError(e?.message || "Puantaj kaydı yapılamadı.");
     } finally {
       lockRef.current = false;
