@@ -144,9 +144,12 @@ function AttendanceManagement() {
         p_qr_token:token,p_latitude:position.coords.latitude,p_longitude:position.coords.longitude,p_accuracy_m:position.coords.accuracy
       });
       if(scanError) throw scanError;
+      stopCamera();
+      setQrInput("");
       setScanMessage((data?.personnel || "Personel")+" · "+(data?.action==="IN"?"GİRİŞ":"ÇIKIŞ")+
         " kaydedildi · "+new Date(data?.scanned_at || Date.now()).toLocaleTimeString("tr-TR")+
-        (data?.distance_m != null ? " · Şirkete uzaklık "+data.distance_m+" m" : ""));
+        (data?.distance_m != null ? " · Şirkete uzaklık "+data.distance_m+" m" : "")+
+        " · Yeni işlem için QR kamerayı yeniden başlatın.");
       await loadData();
     } catch (e) {
       lastScan.current = {value:"",at:0};
