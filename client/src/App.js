@@ -12,6 +12,7 @@ import Personnel from "./pages/Personnel";
 import HRManagement from "./pages/HRManagement";
 import LeaveManagement from "./pages/LeaveManagement";
 import AttendanceManagement from "./pages/AttendanceManagement";
+import AttendanceQR from "./pages/AttendanceQR";
 import Operations from "./pages/Operations";
 import Vehicles from "./pages/Vehicles";
 import Documents from "./pages/Documents";
@@ -37,6 +38,7 @@ function MainLayout() {
             <Route path="/hr" element={<HRManagement />} />
             <Route path="/leaves" element={<LeaveManagement />} />
             <Route path="/attendance" element={<AttendanceManagement />} />
+            <Route path="/attendance/qr" element={<AttendanceQR />} />
             <Route path="/operations" element={<Operations />} />
             <Route path="/vehicles" element={<Vehicles />} />
             <Route path="/documents" element={<Documents />} />

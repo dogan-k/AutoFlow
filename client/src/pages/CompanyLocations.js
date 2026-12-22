@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../services/supabase";
 import { useAuth } from "../context/AuthContext";
 
@@ -8,6 +8,8 @@ function CompanyLocations() {
   const { profile } = useAuth();
   const isAdmin = profile?.role === "admin";
   const [locations, setLocations] = useState([]);
+  const [companyQrs, setCompanyQrs] = useState([]);
+  const qrCanvasRef = useRef(null);
   const [selectedId, setSelectedId] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
@@ -22,12 +24,21 @@ function CompanyLocations() {
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    const { data, error: loadError } = await supabase.rpc("hr_get_manageable_company_locations");
+    const [{ data, error: loadError }, { data: qrData, error: qrError }] = await Promise.all([
+      supabase.rpc("hr_get_manageable_company_locations"),
+      supabase.rpc("hr_get_manageable_company_qrs")
+    ]);
     if (loadError) setError(loadError.message);
+    if (qrError) setError(qrError.message);
+    setCompanyQrs(qrData || []);
     const rows = data || [];
     setLocations(rows);
-    if (rows.length && !rows.some(x => String(x.company_id) === String(selectedId))) {
-      setSelectedId(String(rows[0].company_id));
+    if (rows.length) {
+      setSelectedId(current =>
+        rows.some(x => String(x.company_id) === String(current))
+          ? current
+          : String(rows[0].company_id)
+      );
     }
     if (isAdmin) {
       const { data: permissionRows, error: permissionError } = await supabase
@@ -38,18 +49,26 @@ function CompanyLocations() {
       if (!permissionError) setEditors(permissionRows || []);
     }
     setLoading(false);
-  }, [isAdmin, selectedId]);
+  }, [isAdmin]);
 
   useEffect(() => { load(); }, [load]);
 
   const selected = locations.find(x => String(x.company_id) === String(selectedId));
+  const selectedQr = companyQrs.find(x => String(x.company_id) === String(selectedId));
+
+  useEffect(() => {
+    if (!qrCanvasRef.current || !selectedQr?.qr_token || !window.QRCode) return;
+    qrCanvasRef.current.innerHTML = "";
+    try { new window.QRCode(qrCanvasRef.current, { text: "DUFFY-ATTENDANCE:" + selectedQr.qr_token, width: 280, height: 280, colorDark: "#111827", colorLight: "#ffffff", correctLevel: window.QRCode.CorrectLevel.H }); }
+    catch (e) { setError("QR kod oluşturulamadı: " + e.message); }
+  }, [selectedQr?.qr_token]);
 
   useEffect(() => {
     if (!selected) return;
     setLatitude(selected.latitude == null ? "" : String(selected.latitude));
     setLongitude(selected.longitude == null ? "" : String(selected.longitude));
     setRadius(String(selected.allowed_radius_m || 100));
-  }, [selectedId, locations]);
+  }, [selectedId, locations, selected]);
 
   const useCurrentLocation = () => {
     setMessage("");
@@ -117,6 +136,26 @@ function CompanyLocations() {
       {error && <div className="cl-alert error">{error}</div>}
       {message && <div className="cl-alert success">{message}</div>}
       {!locations.length ? <section className="cl-card"><p>Bu ekranda yönetebileceğiniz şirket bulunamadı. Admin iseniz şirket kayıtlarını kontrol edin; yetkili kullanıcıysanız admininizden izin isteyin.</p></section> : <>
+        <section className="cl-card cl-qr-card">
+          <h2>Şirketin ortak personel QR kodu</h2>
+          <p>Bu tek QR kod, seçili şirketteki tüm personel tarafından kullanılır. Personel ayrı ayrı kod almaz; okutma yapan kişi oturumundan tanınır.</p>
+          {selectedQr?.qr_token ? <>
+            <div className="cl-qr-print-area">
+              <div className="cl-qr-company">{selected?.company_name || "Şirket"}</div>
+              <div ref={qrCanvasRef} className="cl-qr-image" aria-label="Şirket puantaj QR kodu" />
+              <div className="cl-qr-caption">GİRİŞ / ÇIKIŞ PUANTAJI</div>
+            </div>
+            <div className="cl-actions">
+              <button type="button" onClick={() => window.print()}>QR Kodunu Yazdır</button>
+              <button type="button" className="secondary" onClick={() => {
+                const link = document.querySelector(".cl-qr-image canvas")?.toDataURL("image/png");
+                if (!link) { setError("QR görseli henüz hazır değil."); return; }
+                const a=document.createElement("a"); a.href=link; a.download="sirket-puantaj-qr.png"; a.click();
+              }}>PNG Olarak İndir</button>
+            </div>
+            <small>Güvenlik: QR kodu herkese açık paylaşmayın. Kod şirket personelinin giriş/çıkış işlemlerinde kullanılır.</small>
+          </> : <div className="cl-alert">Önce şirketin GPS konumunu kaydedin. QR kod otomatik oluşturulacaktır.</div>}
+        </section>
         <section className="cl-card">
           <h2>Şirket konumunu düzenle</h2>
           <label>Şirket

@@ -10,6 +10,7 @@ function Sidebar() {
     { name: "İK Yönetimi", icon: "🧑‍💼", path: "/hr" },
     { name: "İzin Yönetimi", icon: "🗓️", path: "/leaves" },
     { name: "Puantaj ve Vardiya", icon: "⏱️", path: "/attendance" },
+    { name: "Personel QR Okutma", icon: "📷", path: "/attendance/qr" },
     { name: "Operasyonlar", icon: "📋", path: "/operations" },
     { name: "Araçlar", icon: "🚚", path: "/vehicles" },
     { name: "Evraklar", icon: "📂", path: "/documents" },
