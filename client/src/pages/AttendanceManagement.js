@@ -153,6 +153,7 @@ function AttendanceManagement() {
       await loadData();
     } catch (e) {
       lastScan.current = {value:"",at:0};
+      stopCamera();
       setScanMessage("İşlem başarısız: "+(e?.message || "Bilinmeyen hata"));
     } finally {
       scanLock.current=false; setScanBusy(false);
